@@ -1,3 +1,81 @@
 spring:
   application:
     name: cacheflow-smart-product-api
+  # Virtual Thread Configuration
+  threads:
+    virtual:
+      enabled: true
+  # Database Configuration
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5434}/${DB_NAME:cacheflow}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      minimum-idle: 5
+      maximum-pool-size: 10
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      pool-name: ProductPool
+  # JPA Configuration
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+  # Flyway Migration Configuration
+  flyway:
+    enabled: true
+    locations: classpath:migration
+    table: flyway_schema_history
+    baseline-on-migrate: true
+    baseline-version: 0
+    validate-on-migrate: true
+    clean-disabled: true
+    out-of-order: false
+  # Redis Configuration
+  cache:
+    type: redis
+    redis:
+      enable-statistics: true
+      time-to-live: 10m
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 100ms
+      connect-timeout: 200ms
+      ssl:
+        enabled: false
+      lettuce:
+        pool:
+          enabled: true
+          max-active: 16
+          max-idle: 8
+          min-idle: 2
+          max-wait: 200ms
+product:
+  cache:
+    key-prefix: "v1:"
+    default-ttl: 10m
+    jitter-percent: 10
+    scan-batch-size: 1000
+    statistics: true
+    caches:
+      products: 1h
+      productPages: 1h
+ratelimit:
+  enabled: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name:cacheflow-smart-product-api}
